@@ -1,3 +1,5 @@
+using Microsoft.Maui.ApplicationModel.Communication;
+
 namespace Phoneword;
 
 public partial class MainPage : ContentPage
@@ -22,6 +24,23 @@ public partial class MainPage : ContentPage
         if (string.IsNullOrWhiteSpace(number))
             return;
 
-        await DisplayAlertAsync("Dial a Number", $"Would you like to call {number}?", "Yes", "No");
+        if (!await DisplayAlertAsync("Dial a Number", $"Would you like to call {number}?", "Yes", "No"))
+            return;
+
+        try
+        {
+            if (PhoneDialer.Default.IsSupported)
+            {
+                PhoneDialer.Default.Open(number);
+            }
+        }
+        catch (ArgumentNullException)
+        {
+            await DisplayAlertAsync("Unable to dial", "Phone number was not valid.", "OK");
+        }
+        catch (Exception)
+        {
+            await DisplayAlertAsync("Unable to dial", "Phone dialing failed.", "OK");
+        }
     }
 }
